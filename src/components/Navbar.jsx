@@ -14,13 +14,13 @@ import {
 import {
   faFacebookF,
   faInstagram,
-  faXTwitter, // or faTwitter if using the classic icon
+  faXTwitter,
   faLinkedinIn,
   faYoutube,
   faTiktok,
 } from "@fortawesome/free-brands-svg-icons";
 import { Link } from "react-router-dom";
-import { Height, Search } from "@mui/icons-material";
+import { Search } from "@mui/icons-material";
 
 // Dropdown item component
 const DropdownItem = ({ icon, title, description }) => (
@@ -41,30 +41,30 @@ const NavMenu = ({ isDarkMode, showSearchBar }) => {
   const [expandNav, setExpandNav] = useState(false);
   const [isToolsDropdownOpen, setIsToolsDropdownOpen] = useState(false);
   const [isChannelsDropdownOpen, setIsChannelsDropdownOpen] = useState(false);
+  
   const toggleToolsDropdown = () => {
     setIsToolsDropdownOpen(!isToolsDropdownOpen);
-    setIsChannelsDropdownOpen(false); // Close channels dropdown when tools dropdown opens
+    setIsChannelsDropdownOpen(false);
   };
 
   const toggleChannelsDropdown = () => {
     setIsChannelsDropdownOpen(!isChannelsDropdownOpen);
-    setIsToolsDropdownOpen(false); // Close tools dropdown when channels dropdown opens
+    setIsToolsDropdownOpen(false);
   };
 
-  // We Only Re-rotate icons back to original, when cursor leaves both button and dropdown
   useEffect(() => {
     if(isToolsDropdownOpen) {
-      document.getElementById('toolsIcon').classList.add('rotate-[180deg]')
+      document.getElementById('toolsIcon')?.classList.add('rotate-[180deg]')
     }
     else {
-      document.getElementById('toolsIcon').classList.remove('rotate-[180deg]')
+      document.getElementById('toolsIcon')?.classList.remove('rotate-[180deg]')
     }
 
     if(isChannelsDropdownOpen) {
-      document.getElementById('channelIcon').classList.add('rotate-[180deg]')
+      document.getElementById('channelIcon')?.classList.add('rotate-[180deg]')
     }
     else {
-      document.getElementById('channelIcon').classList.remove('rotate-[180deg]')
+      document.getElementById('channelIcon')?.classList.remove('rotate-[180deg]')
     }
   }, [isToolsDropdownOpen, isChannelsDropdownOpen])
 
@@ -245,21 +245,35 @@ const Navbar = () => {
 
   const inputRef = useRef(null);
 
-  const toggleToolsDropdown = () => {
-    setIsToolsDropdownOpen(!isToolsDropdownOpen);
-    setIsChannelsDropdownOpen(false); // Close channels dropdown when tools dropdown opens
-  };
-
-  const toggleChannelsDropdown = () => {
-    setIsChannelsDropdownOpen(!isChannelsDropdownOpen);
-    setIsToolsDropdownOpen(false); // Close tools dropdown when channels dropdown opens
-  };
-
   const toggleTheme = () => {
     const newTheme = isDarkMode ? "light" : "dark";
     localStorage.setItem("theme", newTheme);
     setIsDarkMode(!isDarkMode);
+    
+    // Apply theme immediately
+    if (newTheme === "dark") {
+      document.body.classList.add("dark");
+    } else {
+      document.body.classList.remove("dark");
+    }
+    
+    // Dispatch event to notify other components
+    window.dispatchEvent(new Event("themeChange"));
   };
+
+  // Listen for theme changes from Settings
+  useEffect(() => {
+    const handleThemeChange = () => {
+      const theme = localStorage.getItem("theme") || "light";
+      setIsDarkMode(theme === "dark");
+    };
+
+    window.addEventListener("themeChange", handleThemeChange);
+
+    return () => {
+      window.removeEventListener("themeChange", handleThemeChange);
+    };
+  }, []);
 
   useEffect(() => {
     const theme = localStorage.getItem("theme") || "light";
@@ -281,7 +295,7 @@ const Navbar = () => {
         <img
           src="https://cdn-icons-gif.flaticon.com/7211/7211809.gif"
           alt="Logo"
-          className="mr-2 w-10 h-10 rounded-full" // Adjust the size here
+          className="mr-2 w-10 h-10 rounded-full"
         />
         <a href="/" className={`${showSearchBar ? "hidden" : "sm:flex"}`}>
           <span
@@ -289,7 +303,7 @@ const Navbar = () => {
               isDarkMode ? "dark:text-white" : ""
             }`}
           >
-            SS͜͡o͜͡c͜͡i͜͡a͜͡l͜͡p͜͡l͜͡u͜͡s͜͡
+            SS͜͡o͜͡c͜͡i͜͡a͜͡l͜͡p͜͡l͜͡u͜͡s͜͡
           </span>
         </a>
       </div>

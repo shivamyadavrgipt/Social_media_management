@@ -1,16 +1,59 @@
-import React, { useState } from 'react';
-import './settings.css';
+import React, { useState, useEffect } from "react";
+import "./settings.css";
 
 export default function Settings() {
-  const [activeSection, setActiveSection] = useState('account');
+  const [activeSection, setActiveSection] = useState("account");
+  const [currentTheme, setCurrentTheme] = useState(
+    localStorage.getItem("theme") || "light"
+  );
 
   const sections = [
-    { id: 'account', label: 'Account Settings' },
-    { id: 'privacy', label: 'Privacy' },
-    { id: 'notifications', label: 'Notifications' },
-    { id: 'security', label: 'Security' },
-    { id: 'display', label: 'Display & Accessibility' },
+    { id: "account", label: "Account Settings" },
+    { id: "privacy", label: "Privacy" },
+    { id: "notifications", label: "Notifications" },
+    { id: "security", label: "Security" },
+    { id: "display", label: "Display & Accessibility" },
   ];
+
+  // Function to apply theme
+  const applyTheme = (theme) => {
+    if (theme === "dark") {
+      document.body.classList.add("dark");
+    } else if (theme === "light") {
+      document.body.classList.remove("dark");
+    } else if (theme === "system") {
+      const prefersDark = window.matchMedia(
+        "(prefers-color-scheme: dark)"
+      ).matches;
+      if (prefersDark) {
+        document.body.classList.add("dark");
+      } else {
+        document.body.classList.remove("dark");
+      }
+    }
+  };
+
+  // Handle theme change
+  const handleThemeChange = (e) => {
+    const newTheme = e.target.value;
+
+    // Update state
+    setCurrentTheme(newTheme);
+
+    // Save to localStorage
+    localStorage.setItem("theme", newTheme);
+
+    // Apply theme immediately
+    applyTheme(newTheme);
+
+    // Dispatch custom event to notify Navbar
+    window.dispatchEvent(new Event("themeChange"));
+  };
+
+  // Apply theme on component mount
+  useEffect(() => {
+    applyTheme(currentTheme);
+  }, []);
 
   return (
     <div className="settings-container">
@@ -22,7 +65,7 @@ export default function Settings() {
             <li
               key={section.id}
               className={`settings-menu-item ${
-                activeSection === section.id ? 'active' : ''
+                activeSection === section.id ? "active" : ""
               }`}
               onClick={() => setActiveSection(section.id)}
             >
@@ -35,7 +78,7 @@ export default function Settings() {
       {/* Main Content */}
       <div className="settings-content">
         {/* Account Settings */}
-        {activeSection === 'account' && (
+        {activeSection === "account" && (
           <div className="settings-section">
             <h2 className="section-title">Account Settings</h2>
             <div className="settings-field">
@@ -58,7 +101,7 @@ export default function Settings() {
         )}
 
         {/* Privacy Settings */}
-        {activeSection === 'privacy' && (
+        {activeSection === "privacy" && (
           <div className="settings-section">
             <h2 className="section-title">Privacy Settings</h2>
             <div className="settings-field">
@@ -88,7 +131,7 @@ export default function Settings() {
         )}
 
         {/* Notification Settings */}
-        {activeSection === 'notifications' && (
+        {activeSection === "notifications" && (
           <div className="settings-section">
             <h2 className="section-title">Notification Settings</h2>
             <div className="settings-field">
@@ -107,7 +150,7 @@ export default function Settings() {
         )}
 
         {/* Security Settings */}
-        {activeSection === 'security' && (
+        {activeSection === "security" && (
           <div className="settings-section">
             <h2 className="section-title">Security Settings</h2>
             <div className="settings-field">
@@ -126,31 +169,75 @@ export default function Settings() {
         )}
 
         {/* Display & Accessibility Settings */}
-        {activeSection === 'display' && (
-          <div className="settings-section">
-            <h2 className="section-title">Display & Accessibility</h2>
-            <div className="settings-field">
-              <label>Theme</label>
-              <select>
-                <option>Light</option>
-                <option>Dark</option>
-                <option>System Default</option>
+        {activeSection === "display" && (
+          <div className="settings-section bg-gray-100 dark:bg-gray-800 p-4 rounded-lg">
+            <h2 className="section-title text-gray-800 dark:text-gray-300 mb-4">
+              Display & Accessibility
+            </h2>
+
+            {/* Theme */}
+            <div className="settings-field mb-4">
+              <label className="block mb-2 text-gray-800 dark:text-gray-300">
+                Theme
+              </label>
+              <select
+                value={currentTheme}
+                onChange={handleThemeChange}
+                className="w-full p-2 border rounded-md bg-gray-200 text-gray-900 dark:bg-gray-700 dark:text-gray-100 dark:border-gray-600"
+              >
+                <option
+                  value="light"
+                  className="bg-gray-200 text-gray-900 dark:bg-gray-700 dark:text-gray-100"
+                >
+                  Light
+                </option>
+                <option
+                  value="dark"
+                  className="bg-gray-200 text-gray-900 dark:bg-gray-700 dark:text-gray-100"
+                >
+                  Dark
+                </option>
+                <option
+                  value="system"
+                  className="bg-gray-200 text-gray-900 dark:bg-gray-700 dark:text-gray-100"
+                >
+                  System Default
+                </option>
               </select>
             </div>
-            <div className="settings-field">
-              <label>Font Size</label>
-              <select>
-                <option>Small</option>
-                <option>Medium</option>
-                <option>Large</option>
+
+            {/* Font Size */}
+            <div className="settings-field mb-4">
+              <label className="block mb-2 text-gray-800 dark:text-gray-300">
+                Font Size
+              </label>
+              <select className="w-full p-2 border rounded-md bg-gray-200 text-gray-900 dark:bg-gray-700 dark:text-gray-100 dark:border-gray-600">
+                <option className="bg-gray-200 text-gray-900 dark:bg-gray-700 dark:text-gray-100">
+                  Small
+                </option>
+                <option className="bg-gray-200 text-gray-900 dark:bg-gray-700 dark:text-gray-100">
+                  Medium
+                </option>
+                <option className="bg-gray-200 text-gray-900 dark:bg-gray-700 dark:text-gray-100">
+                  Large
+                </option>
               </select>
             </div>
-            <div className="settings-field">
-              <label>High Contrast</label>
-              <input type="checkbox" /> Enable high contrast mode
+
+            {/* High Contrast */}
+            <div className="settings-field flex items-center space-x-2">
+              <label className="text-gray-800 dark:text-gray-300">
+                High Contrast
+              </label>
+              <input
+                type="checkbox"
+                className="h-4 w-4 border-gray-400 rounded dark:bg-gray-700 dark:border-gray-600"
+              />
+              <span className="text-gray-700 dark:text-gray-400">
+                Enable high contrast mode
+              </span>
             </div>
           </div>
-          
         )}
       </div>
     </div>
