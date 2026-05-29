@@ -49,7 +49,7 @@ const Signup = () => {
   };
 
   return (
-    <div className=" flex justify-center items-center mt-24 bg-gray/20">
+    <div className="flex justify-center items-center min-h-screen bg-gray/20">
       <div className="bg-white/20 p-6 rounded-lg shadow-custom w-96">
         <img
           src="https://cdn-icons-gif.flaticon.com/7211/7211809.gif"
